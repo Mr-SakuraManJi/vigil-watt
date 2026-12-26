@@ -1778,6 +1778,42 @@
    "protocol": "status-report7",
    "pairedPid": "0x1453",
    "wired": true
+  },
+  {
+   "vid": "0x24ae",
+   "pid": "0x185a",
+   "model": "VT9 Pro",
+   "kind": "mouse",
+   "protocol": "telink-8273",
+   "pairedPid": "0x418a",
+   "wired": false,
+   "override": {
+    "interface": {
+     "anyOf": [],
+     "usagePage": 65280,
+     "usage": 2,
+     "inputLength": { "eq": 7 },
+     "outputLength": { "eq": 7 }
+    }
+   }
+  },
+  {
+   "vid": "0x24ae",
+   "pid": "0x418a",
+   "model": "VT9 Pro",
+   "kind": "mouse",
+   "protocol": "telink-8273",
+   "pairedPid": "0x185a",
+   "wired": true,
+   "override": {
+    "interface": {
+     "anyOf": [],
+     "usagePage": 65280,
+     "usage": 2,
+     "inputLength": { "eq": 7 },
+     "outputLength": { "eq": 7 }
+    }
+   }
   }
  ]
 }

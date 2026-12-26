@@ -1,9 +1,13 @@
 <Page
     x:Class="VigilWatt.App.Views.StatsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="20,16" RowSpacing="12">
+    <!-- 不显滚动条但矮窗口仍可滚动；上边距放 ScrollViewer 上，避免 Grid 自身 Padding 把内容顶出视口一截 -->
+    <ScrollViewer Padding="0,8,0,0" VerticalScrollBarVisibility="Hidden"
+                  HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
 
         <!-- 标题栏：标题 + 当前上下文副标题 + 刷新 -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
@@ -83,9 +87,10 @@
             </Border>
         </Grid>
 
-        <!-- 曲线卡片：内边距给悬停气泡留边，避免贴边裁切 -->
-        <Border Grid.Row="3" Style="{StaticResource AppCardStyle}" Padding="8,8,8,4">
+        <!-- 曲线卡片：内边距给悬停气泡留边，避免贴边裁切；MinHeight 保证矮窗口下仍有可读的绘图区 -->
+        <Border Grid.Row="3" Style="{StaticResource AppCardStyle}" Padding="8,8,8,4" MinHeight="240">
             <Grid x:Name="ChartHost" />
         </Border>
     </Grid>
+    </ScrollViewer>
 </Page>

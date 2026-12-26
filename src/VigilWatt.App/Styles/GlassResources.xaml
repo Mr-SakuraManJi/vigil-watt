@@ -1,0 +1,19 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 玻璃底/亮描边/底栏：壳层装饰，不承载状态语义（见 dev/ui-style.md §11）。
+         主题资源必须独立成文件再 MergedDictionaries：与 XamlControlsResources 同字典挂 ThemeDictionaries 会让 XamlCompiler 静默崩溃（dev/build.md §1） -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="AppGlassFillBrush" Color="#33FFFFFF" />
+            <SolidColorBrush x:Key="AppGlassStrokeBrush" Color="#A6FFFFFF" />
+            <SolidColorBrush x:Key="AppDockFillBrush" Color="#4DFFFFFF" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="AppGlassFillBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="AppGlassStrokeBrush" Color="#3DFFFFFF" />
+            <SolidColorBrush x:Key="AppDockFillBrush" Color="#26FFFFFF" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

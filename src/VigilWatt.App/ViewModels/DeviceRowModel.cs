@@ -35,6 +35,8 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     private Color? _percentColor = Unset;
     private double _progress;
     private bool _hasReceiver;
+    private bool _hasBluetoothIcon;
+    private bool _hasWiredIcon;
     private bool _isCharging;
     private bool _isOnline = true;
     private Brush _sourceBrush = UiPalette.Brush(UiPalette.Offline);
@@ -71,6 +73,15 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     public Color ReceiverIconColor { get => _receiverIconColor; private set => Set(ref _receiverIconColor, value); }
 
     public bool HasReceiver { get => _hasReceiver; private set => Set(ref _hasReceiver, value); }
+
+    /// <summary>蓝牙徽标带系统蓝牙符文。</summary>
+    public bool HasBluetoothIcon { get => _hasBluetoothIcon; private set => Set(ref _hasBluetoothIcon, value); }
+
+    /// <summary>有线徽标带线缆插头；2.4G 仍只靠文字。</summary>
+    public bool HasWiredIcon { get => _hasWiredIcon; private set => Set(ref _hasWiredIcon, value); }
+
+    /// <summary>连接徽标文字色，给线缆图标绑定用；Brush 不能直接当 Color 绑。</summary>
+    public Color SourceColor { get => _sourceColor; private set => Set(ref _sourceColor, value); }
 
     public bool IsCharging { get => _isCharging; private set => Set(ref _isCharging, value); }
 
@@ -116,6 +127,9 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
         bool online = d.IsOnline;
         SetSourceColor(online ? UiPalette.ConnectionTag(d.Connection, d.Source) : UiPalette.Offline);
         SourceText = DeviceConnectionInfo.Badge(d.Connection, d.Source, online);
+        var tone = DeviceConnectionInfo.Tone(d.Connection, d.Source);
+        HasBluetoothIcon = tone == ConnectionTone.Bluetooth;
+        HasWiredIcon = tone == ConnectionTone.Wired;
         ReceiverText = DeviceConnectionInfo.ReceiverLabel(d.Receiver) ?? "";
         ReceiverIconKey = DeviceConnectionInfo.ReceiverIconKey(d.Receiver);
         HasReceiver = ReceiverText.Length > 0;
@@ -133,7 +147,7 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     private void SetSourceColor(Color color)
     {
         if (_sourceColor == color) return;
-        _sourceColor = color;
+        SourceColor = color;
         SourceBrush = UiPalette.Brush(color);
         SourceBackgroundBrush = UiPalette.Brush(UiPalette.Tint(color));
         // 体系标签压在链路之下：同色相、约一半浓度，并排时不会抢徽标的注意力

@@ -90,12 +90,10 @@ public sealed class BatteryChartControl : UserControl
             _emptyState = null;
         }
 
-        _w = Math.Max(ActualWidth, 100);
-        _h = Math.Max(ActualHeight, 100);
-        _canvas.Width = _w;
-        _canvas.Height = _h;
-        _hover.Width = _w;
-        _hover.Height = _h;
+        // 画布不设显式尺寸（让它拉伸填满）：显式尺寸会反过来撑大 Grid 期望尺寸，窗口缩小时缩不回去、溢出卡片
+        _w = ActualWidth;
+        _h = ActualHeight;
+        if (_w < 120 || _h < 120) return;
         _plotW = Math.Max(_w - PadL - PadR, 10);
         _plotH = Math.Max(_h - PadT - PadB, 10);
 

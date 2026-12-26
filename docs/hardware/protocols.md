@@ -20,6 +20,7 @@
 | 罗技 Logitech | Bolt C548 + MX Master 3S | `046D` | [logitech.md](brands/logitech.md) | 本机验证 |
 | 罗技 Logitech | PRO X 2 LIGHTSPEED | `046D:0AF7` | [logitech.md](brands/logitech.md) | 已实现，2.4G 与蓝牙真机验证通过 |
 | 雷柏 Rapoo | VT3 二代 | `24AE:1412` | [rapoo.md](brands/rapoo.md) | 本机验证 |
+| 雷柏 Rapoo | VT9 Pro 一代 | `24AE:185A` / `418A` | [rapoo.md](brands/rapoo.md) §1.2 | 本机无线 92%；有线未验 |
 | 北通 BETOP | 宙斯2（T9）/ 鲲鹏20/40/50/70（33 运行 / 66 官方） | `20BC` / `20DD` / `0517` 全系见 [betop-catalog.md](reference/betop-catalog.md) | [betop.md](brands/betop.md) §1.8 §1.10 | T9 本机验证；鲲鹏20 2.4G 与有线贡献者真机；其余仅身份线索、电量未验 |
 | 英菲克 ZHEN | 接收器 | `1D57:FA65` | [inphic.md](brands/inphic.md) | 本机验证 |
 | 英菲克 IN9 | 接收器 | `248A:5B2F` | [inphic.md](brands/inphic.md) §2 | 2026-10-31 维护者真机抓包 |
@@ -34,7 +35,7 @@
 | 狼蛛 AULA | F108 Pro（与 GANSS 同指纹，按产品名分品牌） | `05AC:024F` | [ganss.md](brands/ganss.md) §7 | 贡献者真机 |
 | 狼蛛 AULA | G9 耳机（被动状态帧） | `38A6:0030` | [aula.md](brands/aula.md) §3 | 贡献者声明 |
 | 狼蛛 AULA | L9 Ultra 鼠标（`0x81` 查询） | `38A6:28FD` | [aula.md](brands/aula.md) §4 | 贡献者声明 |
-| VGN | V98 Pro 键盘（`0x1A` 查询） | `320F:5088` | [vgn.md](brands/vgn.md) §3 | 贡献者声明 |
+| VGN | V98 Pro 键盘（`0x1A` 查询） | `320F:5088` / 有线 `5055` | [vgn.md](brands/vgn.md) §3 | 本机 VXE V87 2.4G 64%；有线 73% |
 | 索尼 | DualSense 蓝牙 | `054C:0CE6` | [dualsense.md](devices/dualsense.md) | 贡献者真机 |
 | Haute42 | Adapter 4DS（DualSense 适配器，USB） | `054C:0CE6`（借用 DualSense 号） | [haute42.md](devices/haute42.md) | 贡献者声明 |
 | GANSS | GS3104T-Pro | `05AC:024F` | [ganss.md](brands/ganss.md) | 贡献者真机 |
@@ -65,7 +66,7 @@
 厂商软件里逆出来的静态资料（型号表、命令表、档位表），不是某台设备的实时协议：
 
 - [mchose-catalog.md](reference/mchose-catalog.md)：迈从设备全景（97 条记录）、鼠标 `0x4D` 命令表、DPI/回报率取数口径。
-- [rapoo-catalog.md](reference/rapoo-catalog.md)：雷柏设备目录（109 台 / 195 个 VID:PID / 12 套协议族）、设备图 URL 与档位。
+- [rapoo-catalog.md](reference/rapoo-catalog.md)：雷柏设备目录（AHUB 109 台 / 195 个 VID:PID，另补本机 VT9 Pro 一代；12 套协议族）、设备图 URL 与档位。
 - [mchose-dpi-report-rate-audit.md](reference/mchose-dpi-report-rate-audit.md)：迈从 `0x4D` 的 DPI / 回报率只读协议证据审计。
 
 ## 2. 共用号段的陷阱（认领前必读）

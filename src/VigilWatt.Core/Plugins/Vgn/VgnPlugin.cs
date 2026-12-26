@@ -18,9 +18,10 @@ public sealed class VgnPlugin : BatteryPluginBase
     private const string ProtocolY2 = "vgn-y2";
     private const string ProtocolV98Pro = "vgn-v98pro-1a";
 
-    /// <summary>V98 Pro 键盘的接收器（`320F:5088`，与蜻蜓不同号段、协议无关）。</summary>
+    /// <summary>V98 / VXE V87 键盘：`5088` 是 2.4G 接收器，`5055` 是有线本体。</summary>
     public const ushort V98Vid = 0x320F;
     public const ushort V98DonglePid = 0x5088;
+    public const ushort V98WiredPid = 0x5055;
 
     public override string Name => SettingsKey;
     public override string DisplayName => "VGN";
@@ -69,9 +70,10 @@ public sealed class VgnPlugin : BatteryPluginBase
                info.InputReportLength, info.OutputReportLength)
            || IsV98ProInterface(info);
 
-    /// <summary>V98 Pro：`320F:5088` 的 0xFF1C/0x0092 集合，输出 ≥17 字节。</summary>
+    /// <summary>V98 / V87：接收器或有线本体上的 0xFF1C/0x0092 集合，输出 ≥17 字节。</summary>
     private static bool IsV98ProInterface(HidDeviceInfo info)
-        => info.VendorId == V98Vid && info.ProductId == V98DonglePid
+        => info.VendorId == V98Vid
+           && (info.ProductId == V98DonglePid || info.ProductId == V98WiredPid)
            && info.UsagePage == 0xFF1C && info.Usage == 0x0092
            && info.OutputReportLength >= 17;
 
@@ -97,6 +99,12 @@ public sealed class VgnPlugin : BatteryPluginBase
 
     private static string ProtocolFor(HidDeviceInfo info)
         => IsV98ProInterface(info) ? ProtocolV98Pro : IsY2(info) ? ProtocolY2 : ProtocolKc2;
+
+    /// <summary>有线本体 PID 与接收器不同；0x1A 帧没有连接位，只能按接口身份推断。</summary>
+    protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceInfo info)
+        => info.VendorId == V98Vid && info.ProductId == V98WiredPid
+            ? TelemetryValue<ConnectionKind>.Inferred(ConnectionKind.Wired, DateTimeOffset.Now)
+            : base.ConnectionOfProbe(info);
 
     /// <summary>系统给的名字是 <c>Geek Yanxuan | Dragonfly F1 V5 Turbo+</c>，去掉厂商前缀。</summary>
     protected override string BuildDisplayName(HidDeviceInfo info)

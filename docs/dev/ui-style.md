@@ -41,6 +41,8 @@
 
 徽标本身写着「有线」「2.4G」等文字，**颜色只做辅助**，不是唯一信息载体。
 
+蓝牙徽标左侧加系统蓝牙符文（Segoe `E702`），有线徽标左侧加自绘线缆插头（`WiredCableIconFactory`），颜色跟徽标文字走。2.4G 仍只显示文字。系统 USB 符文看起来像接口，线缆构图才像「插着线」。不搬厂商素材。
+
 ## 4. 指标标签色（DPI / 档位 / 回报率）
 
 | 指标 | 色值 |
@@ -79,13 +81,13 @@
 
 ## 7. 卡片与间距
 
-- 通用卡片 `AppCardStyle`：圆角 8、`CardBackgroundFillColorDefaultBrush` 底、`CardStrokeColorDefaultBrush` 1px 描边。**各页共用，不要各自重复写这四条属性**。
+- 通用卡片 `AppCardStyle`：圆角 14、`AppGlassFillBrush` 半透玻璃底、`AppGlassStrokeBrush` 亮描边 1px（两个资源在 `App.xaml` 的 `ThemeDictionaries` 里分明暗两套）。**各页共用，不要各自重复写这几条属性**。
 - 指标卡 `AppKpiCardStyle`：继承通用卡片，`Padding = 14,10`。四张并排时留白要收着。
 - 设备行内：图标与内容列间距 14，内容列内元素间距 6，同行徽标间距 8。
 
 ## 8. 中性色一律走 ThemeResource
 
-文字、卡片底、分隔线、描边**不用硬编码色值**，一律 `ThemeResource`（`TextFillColorPrimaryBrush` / `TextFillColorSecondaryBrush` / `TextFillColorTertiaryBrush` / `CardBackgroundFillColorDefaultBrush` / `CardStrokeColorDefaultBrush`）。
+文字、卡片底、分隔线、描边**不用硬编码色值**，一律 `ThemeResource`（`TextFillColorPrimaryBrush` / `TextFillColorSecondaryBrush` / `TextFillColorTertiaryBrush` / `CardBackgroundFillColorDefaultBrush` / `CardStrokeColorDefaultBrush`）。玻璃底/亮描边/氛围光走 `App.xaml` 自定义主题资源（`AppGlassFillBrush` / `AppGlassStrokeBrush` / `AppAmbientCoolBrush` / `AppAmbientWarmBrush`），同样分明暗两套、经 `ThemeResource` 取用。
 
 只有**状态色、来源色、指标色**是固定值，因为它们在明暗主题下要表达同一个语义。
 
@@ -102,3 +104,20 @@ Win10 与 Win11 的视觉能力不同，降级规则记在 `runtime-pitfalls.md`
 - 不用颜色作为唯一的信息载体：徽标要带文字，图表要有数值。
 - 不为了"好看"改状态色值——那是告警语义，不是装饰。
 - 不新增字号档位或卡片样式，除非现有六档 + 两种卡片确实表达不了。
+
+## 11. 主窗口毛玻璃布局（2026-12-24，2026-12-25 通透改版）
+
+目标：接近苹果的「桌面壁纸透出并被模糊 + 细亮描边玻璃卡片 + 底部悬浮玻璃导航」，同时守住 Win10/Win11 与 WASDK 1.7 的能力边界。
+
+| 层 | 做法 |
+|---|---|
+| 窗口底 | Auto 优先 Acrylic，用 `DesktopAcrylicController` 直接调参（`TintOpacity=0.10`、`LuminosityOpacity` 浅 0.72 / 深 0.48），让桌面壁纸与后方窗口明显透出；不支持再 Mica / 纯色。Root 在有材质时必须透明（`runtime-pitfalls.md` §13）。控制器在 `OnRootLoaded` 再挂一次，构造期内容岛尚未就绪。 |
+| 内容区 | `ContentShell` 居中窄柱（`MaxWidth=780`、`HorizontalAlignment=Stretch`，四周 `16,4,16,6` 内边距），不铺满宽窗口；code-behind 按实际尺寸更新矩形 `Clip`，窗口压矮时页面溢出不会压到导航行。 |
+| 底栏 | **独立布局行**（Root 第三行），结构上不可能遮挡内容；自绘胶囊（`AppDockFillBrush` 浅 30% 白 / 深 15% 白 + 圆角 32）+ 圆形图标按钮，描边用 `AppGlassStrokeBrush`；选中态浅色填充圆，未选中只留描边。WASDK 1.7 没有 `SystemBackdropElement`，元素级真·系统毛玻璃做不到，应用内半透底是当前档。 |
+| 卡片 | `AppCardStyle` 用 `AppGlassFillBrush`（浅色 20% 白 / 深色 8% 白）+ `AppGlassStrokeBrush` 亮描边，模拟玻璃边缘高光（§7）；设置页、关于页卡片共用同一套，不再用实体 `CardBackgroundFillColorDefaultBrush`。 |
+| 页面 | `Background=Transparent`，让窗口材质透上来；左右留白交给 `ContentShell`，设置页 / 关于页保留 `MaxWidth=720 / 640` 左对齐。 |
+
+导航只有图标（悬停 ToolTip 给中文名）。状态色 / 来源色规则不变——毛玻璃只动壳，不动告警语义。
+玻璃资源在 `Styles/GlassResources.xaml`（独立字典再合并，原因见 `build.md` §1）；不再铺蓝紫柔光氛围层，避免把玻璃洗白。
+
+图表画布不设显式尺寸（`BatteryChartControl.Render` 只读 `ActualWidth/Height`）：显式尺寸会反过来撑大 Grid 期望尺寸，窗口缩小时缩不回去、溢出卡片压到导航。统计页整页包 `ScrollViewer`（`VerticalScrollBarVisibility="Hidden"`，上边距放 `ScrollViewer.Padding`）、图表卡 `MinHeight=240`：不显示滚动条，窗口压矮时仍可滚动而不是把图表挤没。

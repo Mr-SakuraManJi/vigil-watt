@@ -2,7 +2,7 @@
 
 > **唯一事实源**：某台设备是否已适配、验证到什么程度、默认开关、对应文档，只看本表。
 > `README.md`、`handoff.md`、`protocols.md` 不再维护第二份状态表，只链接到这里。
-> 最后核对：2026-11-23。改状态时同时改这一行。
+> 最后核对：2026-12-24。改状态时同时改这一行。
 
 ## 状态口径
 
@@ -33,6 +33,7 @@
 | 罗技 Logitech | PRO X 2 LIGHTSPEED | `046D:0AF7` | LIGHTSPEED / Centurion；蓝牙走 HFP | 本机已验证（USB 有线未验） | 关 | [logitech.md](brands/logitech.md) §2 |
 | 雷柏 Rapoo | VT3 二代 | `24AE:1412` | `status-report7` 被动心跳 | 本机已验证 | 开 | [rapoo.md](brands/rapoo.md) |
 | 雷柏 Rapoo | VT2S Air Max V2 及同族 | 见目录 | `status-report7` 被动心跳 | 本机已验证（其余型号未逐台复测） | 开 | [rapoo-catalog.md](reference/rapoo-catalog.md) |
+| 雷柏 Rapoo | VT9 Pro 一代 | `24AE:185A` / `418A` | `telink-8273` 被动 `0xBB` | 本机已验证（无线 92%；有线未插） | 开 | [rapoo.md](brands/rapoo.md) §1.2 |
 | 北通 BETOP | T9 | `20BC:5073` | Col04 被动流 | 本机已验证 | 开 | [betop.md](brands/betop.md) §1.4 |
 | 北通 BETOP | 鲲鹏20 2.4G | `20BC:5159` | 杂项页广播 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |
 | 北通 BETOP | 鲲鹏20 有线 | `20BC:5158` | `02 15` 查询 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |
@@ -63,7 +64,7 @@
 | 凌豹 Lingbao | K98 | `3554:FA09` | 0x13 会话 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §2 |
 | VGN | 蜻蜓 F1 V5 | `391D:1A23` / `1026` | kc2 `0x06` | 贡献者真机 | 关 | [vgn.md](brands/vgn.md) §1 |
 | VGN | 蜻蜓 F2 大师+ | `3554:FB56` / `FB57` | y2 BatteryLevel | 贡献者真机 | 关 | [vgn.md](brands/vgn.md) §2 |
-| VGN | V98 Pro | `320F:5088` | `0x1A` 查询 | 仅实现待验 | 关 | [vgn.md](brands/vgn.md) §3 |
+| VGN / VXE | V98 Pro / VXE V87 2.4G / 有线 | `320F:5088` / `5055` | `0x1A` 查询 | 本机已验证（V87 接收器 62%；有线 73% 充电中，列表名仍为 VGN V98 Pro） | 关 | [vgn.md](brands/vgn.md) §3 |
 | AKG | N9 Hybrid | `0ECB:20D9` | RACE 查询 | 贡献者真机（充电态未知） | 关 | [akg.md](devices/akg.md) |
 | ATK / VXE | VXE R1 Nearlink | `373B:10C9`（本体 `10C7`） | `FF02` 17 字节 | 本机已验证 | 关 | [atk.md](brands/atk.md) §9 |
 | ATK | F1 Pro Max | `373B:101B` / `101A`（本体 `1015`） | `FF02` 17 字节 | 本机已验证 | 关 | [atk.md](brands/atk.md) §2 |

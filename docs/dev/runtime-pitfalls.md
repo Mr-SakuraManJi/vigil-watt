@@ -268,7 +268,7 @@ Mica 是 **Windows 11 专属**（微软文档原文："在 Windows 10 上会回�
 - 新增 `Services/WindowBackdrop.cs`：取值常量 + `Resolve(偏好, mica支持, acrylic支持)` 纯函数，
   三级回退 **Mica（Win11）→ Acrylic（Win10 1809+）→ 纯色分层底**。
   `MicaController.IsSupported()` / `DesktopAcrylicController.IsSupported()` 必须运行时问，不能写死。
-- `AppSettings.WindowBackdrop`（默认 `Auto`），设置页「外观」分区可切 Auto/Mica/Acrylic/Solid，
+- `AppSettings.WindowBackdrop`（默认 `Auto`；**2026-12-24 起 Auto 优先 Acrylic 毛玻璃**，再退 Mica / 纯色），设置页「外观」分区可切 Auto/Mica/Acrylic/Solid，
   保存即时生效（调 `MainWindow.ApplyBackdrop()`）。下拉框显示的是**用户偏好**，副标题写的是
   **这台机器上实际会生效什么** —— 两者在 Win10 上不一样（选 Mica 会静默降级成 Acrylic），分开显示。
 - `App.xaml` 把 `ContentControlThemeFontFamily` / `TextControlThemeFontFamily` 显式钉成 `Segoe UI`，
@@ -283,6 +283,9 @@ Mica 是 **Windows 11 专属**（微软文档原文："在 Windows 10 上会回�
 
 **API 差异（WASDK 1.7）**：`MicaBackdrop` 有 `Kind`（`MicaKind.Base`），
 **`DesktopAcrylicBackdrop` 没有 `Kind`**，写了直接 CS0117（它本身就只有默认那一档）。
+要调透明度得改用 `DesktopAcrylicController`（`TintOpacity` / `LuminosityOpacity` / `Kind`），
+配 `SystemBackdropConfiguration` 后 `AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>())`；
+构造期挂接可能空转，加载后再挂一次（`OnRootLoaded`）。`Window` 没有 `Deactivated` 事件，焦点变化走 `Activated` 的 `WindowActivationState`。
 
 ## 14. 桌面小组件在 Win10 上"平淡、圆角不圆润"（2026-10-08 实修）
 

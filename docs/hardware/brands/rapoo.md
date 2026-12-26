@@ -10,7 +10,7 @@
 - 官方 Web 驱动 **AHUB 2.0** 主包（`hid.rapoo.cn/AHUB_WEB/dist/assets/js/index-BNoOd8Jm.js`，
   2026-11-01 逆向）：**`0x1412` = VT3**（有线 `0x4612`）、**`0x4B13`/`0x1B13` = VT2S Air MAX V2**、
   `0x4827` = P5 PLUS 底座，此前"不在表内"的型号全部补齐。109 台设备 / 195 个 VID:PID 见
-  [rapoo-catalog.md](../reference/rapoo-catalog.md)。
+  [rapoo-catalog.md](../reference/rapoo-catalog.md)。本机另补 VT9 Pro 一代 `185A`/`418A`，见 §1.2。
 
 **旧观测复核**：24AE:1412 的 `GetFeature(0x08) → 02 00…` 正是该协议 feature 8 应答通道的 **ACK 0x02 = Device Busy**；HID++ ping 无响应是正常的——雷柏不是 HID++ 协议。
 
@@ -90,6 +90,23 @@ dongle 每 ~3 秒自发推送 **input report 0x07（19 字节，hidraw 含 ID �
 **电量没有查询命令**——官方驱动也是被动听心跳。充电标志已实测校准（0x01=放电/0x02=充电，见上表 [7]）；充满态的原始值待下次充满时看日志 `充电标志` 补全。
 
 **实时更新**：`BatteryPluginBase` 认领后后台只读心跳，经 `StatusPushed` 即时 Upsert，不必等 60 秒轮询。**存活判据是该接口有没有在说话**（收到任何报文即算在线），详见下节。
+
+### 1.2 VT9 Pro 一代（`24AE:185A` / `418A`）
+
+AHUB 2.0 目录里的 VT9 / VT9 PRO V2 走 `status-report7`，PID 是 `1414`/`4614` 与 `14A9`/`46A9`。
+本机这只是更早的一代：无线 `185A`、有线 `418A`，产品串仍是 `Rapoo Gaming Device`。
+
+电量在 `FF00:0002`、进出各 7 字节、report `0xBB`，帧布局与 `telink-8273` 相同（`[6]` 为百分比，没有充电位）。
+同接收器上的 `FF00:000E` 32 字节口是配置通道 report `0xBA`，不推心跳。
+目录用设备级 `override` 把接口指纹收成 7 字节 `FF00:0002`，避免认到配置口。
+
+本机 2026-12-23 只读样本（无线，对照约 91%）：
+
+```
+BB B0 42 40 06 01 5B
+```
+
+同日 Debug 列表读到 **92%**。有线 `418A` 按同一指纹登记，本机尚未插线复测。
 
 ## 2. 其余通道（仅备查，本应用不使用）
 

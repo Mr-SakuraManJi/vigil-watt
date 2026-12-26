@@ -1,13 +1,13 @@
 # 会话交接（给下一个 AI / 未来的自己）
 
-> 快照时间：2026-11-23。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
+> 快照时间：2026-12-24。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
 > 逐轮原因在 **[changelog.md](changelog.md)**。本文只留当前状态、环境、未完成的待办、注意事项、文件速查。
 > **维护约定**：收工后本轮原因追加进 `changelog.md`；本文件只改 §1 状态与 §4 未完成待办。已完成的待办删掉，不划掉留着。全文超过 120 行先删历史再写（`AGENTS.md` §3）。
 
 ## 1. 当前状态
 
 - 当前正式安装包 **1.3.1**（`dist/`，本机试装；尚未上传正式 Release）；Beta **1.4.0-beta.1** 已本机打包到 `dist-beta/`（`beta` 通道，未上传）。发版规则见 `dev/build.md` §8；更新源 GitHub 优先、8 秒不通回退 Gitee。**上传由维护者手动完成（GitHub 主下载、Gitee 镜像），AI 只做本机打包。**
-- **本机已验证**：迈从 G87、迈从通用 dongle `3837:3033`、罗技 Bolt + MX Master 3S、罗技 PRO X 2、雷柏 VT3 / VT2S Air Max、北通 T9、英菲克 ZHEN / IN9、HECATE G3M Pro 升级版、ATK F1 Pro Max、VXE R1、EDIFIER W820NB、本机电池。逐台状态、默认开关与文档入口见 [support-matrix.md](../hardware/support-matrix.md)。
+- **本机已验证**：迈从 G87、迈从通用 dongle `3837:3033`、罗技 Bolt + MX Master 3S、罗技 PRO X 2、雷柏 VT3 / VT2S Air Max / VT9 Pro 一代、北通 T9、英菲克 ZHEN / IN9、HECATE G3M Pro 升级版、ATK F1 Pro Max、VXE R1、VXE V87 2.4G / 有线、EDIFIER W820NB、本机电池。逐台状态、默认开关与文档入口见 [support-matrix.md](../hardware/support-matrix.md)。
 - 其余机型均为贡献者真机或仅实现待验，本机未复测；不要把贡献者读数当成维护者结论。协议与验证边界见各品牌文档。
 - 任务栏贴片是原生子窗口 `Services/TaskbarPillWindow.cs`（`SetParent` 进 `Shell_TrayWnd`），拖动走 16ms 轮询；小组件仍用 `TransparentWindowSurface`，Win10 上因此没有 DWM 投影（CR-57）。选屏见 `dev/monitor-identity.md`。
 - 页面已缓存（`NavigationCacheMode = Required`），订阅跟 `Loaded`/`Unloaded`；设置页可搜索；日志按日 `logs\app-日期.log`；插件开关即写入授权，没有第二套「写入许可」。
@@ -18,6 +18,7 @@
 - 设备诊断页（主窗口第 4 项）是未适配设备的 USB/HID 只读采集；流程与边界见 `project/capture.md`。
 - 开发版数据目录在 `bin\x64\Debug\...\win-x64\data\`（`#if DEBUG` 分流，`VIGILWATT_DATA_DIR` 可覆盖）；exe 必须保持 Medium IL，见 `dev/runtime-pitfalls.md` §20。
 - 本机是 Win11 25H2（`10.0.26200.9445`）；基于 Win10 的判断要按新系统重判。
+- 主窗口已改毛玻璃壳：居中内容柱 + 底部悬浮圆形图标导航；窗口 Auto 优先 Acrylic。见 `dev/ui-style.md` §11。
 
 ## 2. 设备清单
 

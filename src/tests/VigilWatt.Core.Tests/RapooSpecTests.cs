@@ -316,8 +316,8 @@ public sealed class RapooSpecTests
     // ---------- 目录 ----------
 
     [Fact]
-    public void 目录条数与官方解析结果一致()
-        => Assert.Equal(195, Engine.DeviceCount);
+    public void 目录条数含本机补录的两条VT9Pro()
+        => Assert.Equal(197, Engine.DeviceCount);
 
     [Fact]
     public void 本机VT3按无线PID命中型号与协议族()
@@ -337,6 +337,18 @@ public sealed class RapooSpecTests
     [Fact]
     public void 未收录的PID没有显示名()
         => Assert.Null(Engine.DisplayNameOf(MakeInfo(0x24AE, 0xFFFF)));
+
+    [Fact]
+    public void VT9Pro只认7字节电量口()
+    {
+        var battery = Engine.Resolve(MakeInfo(0x24AE, 0x185A, 0xFF00, 0x0002, 7, 7));
+        Assert.Equal("telink-8273", battery?.Name);
+        Assert.Null(Engine.Resolve(MakeInfo(0x24AE, 0x185A, 0xFF00, 0x000E, 32, 32)));
+        Assert.Null(Engine.Resolve(MakeInfo(0x24AE, 0x185A, 0xFF00, 0x0002, 12, 12)));
+
+        var frame = Convert.FromHexString("BBB0424006015B");
+        Assert.Equal(91, Engine.Parse(Dev(0x185A), "telink-8273", frame)!.Value.Percent);
+    }
 
     [Fact]
     public void 其它厂商的相同PID不会被误命中()

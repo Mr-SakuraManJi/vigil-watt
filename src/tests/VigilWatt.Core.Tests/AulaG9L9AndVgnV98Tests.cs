@@ -116,6 +116,21 @@ public class AulaG9L9AndVgnV98Tests
     }
 
     [Fact]
+    public void V98Pro_ParsesWiredBodySample()
+    {
+        var frame = new byte[64];
+        frame[0] = 0x04;
+        frame[1] = 0x44;
+        frame[3] = 0x1A;
+        frame[8] = 0x46;
+        frame[9] = 0x01;
+
+        Assert.True(VgnV98ProCodec.TryParse(frame, out int percent, out var charging));
+        Assert.Equal(70, percent);
+        Assert.Equal(ChargingState.Charging, charging);
+    }
+
+    [Fact]
     public void V98Pro_IgnoresFramesWithoutTag()
     {
         var frame = new byte[17];

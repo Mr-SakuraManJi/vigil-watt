@@ -1,7 +1,8 @@
 <Page
     x:Class="VigilWatt.App.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
 
     <Page.Resources>
         <!-- 设置行统一语言：左标题+说明、右控件；样式放 Page.Resources，代码动态生成的插件行也复用同一套，保证两种来源的行长得一样 -->
@@ -23,9 +24,9 @@
             <Setter Property="Background" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
         </Style>
         <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{ThemeResource AppGlassFillBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource AppGlassStrokeBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <!-- 行内自带 0,12 上下留白，卡片只留 4px 边距，视觉上每行 16px -->
             <Setter Property="Padding" Value="16,4" />
@@ -36,7 +37,7 @@
 
         <!-- 标题与搜索固定不随内容滚走：搜索框是页面第一个可聚焦元素，留在 ScrollViewer 里时，
              焦点一旦落到它（窗口激活、点击空白处），ScrollViewer 会 ScrollIntoView 把页面拽回顶部 -->
-        <StackPanel Grid.Row="0" Margin="20,16,20,8" Spacing="8"
+        <StackPanel Grid.Row="0" Margin="0,8,0,8" Spacing="8"
                     MaxWidth="720" HorizontalAlignment="Left">
             <StackPanel Spacing="2">
                 <TextBlock Text="设置" Style="{StaticResource AppPageTitleStyle}" />
@@ -47,8 +48,8 @@
                      TextChanged="SettingsSearch_TextChanged" />
             <Border x:Name="SearchResultsBorder" Visibility="Collapsed" MaxHeight="240"
                     CornerRadius="6" BorderThickness="1"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    BorderBrush="{ThemeResource AppGlassStrokeBrush}"
+                    Background="{ThemeResource AppGlassFillBrush}">
                 <ScrollViewer MaxHeight="240">
                     <StackPanel x:Name="SearchResultsPanel" />
                 </ScrollViewer>
@@ -57,7 +58,7 @@
                        Style="{StaticResource RowDescStyle}" />
         </StackPanel>
 
-        <ScrollViewer x:Name="SettingsScrollViewer" Grid.Row="1" Padding="20,8,20,16">
+        <ScrollViewer x:Name="SettingsScrollViewer" Grid.Row="1" Padding="0,8,0,16">
             <StackPanel x:Name="SettingsContent" Spacing="18" MaxWidth="720" HorizontalAlignment="Left">
 
                 <!-- 外观 -->
@@ -416,10 +417,10 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- 底栏固定不随内容滚走：左侧即时反馈，右侧保存操作 -->
-        <Border Grid.Row="2" Padding="20,12"
-                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
-                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+        <!-- 底栏固定不随内容滚走：左侧即时反馈，右侧保存操作；半透明以免盖住窗口毛玻璃 -->
+        <Border Grid.Row="2" Padding="0,12"
+                Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="0,1,0,0">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">

@@ -908,12 +908,12 @@ public sealed class ProtocolSpecLoaderTests
     // ── 内嵌资源回归（数量必须来自实际加载结果）────────────────────────
 
     [Fact]
-    public void Load_RapooResources_Loads12ProtocolsAnd195Devices()
+    public void Load_RapooResources_Loads12ProtocolsAnd197Devices()
     {
         var bundle = ProtocolSpecLoader.Load(RapooProtocols, RapooDevices);
 
         Assert.Equal(12, bundle.Protocols.Count);
-        Assert.Equal(195, bundle.Devices.Count);
+        Assert.Equal(197, bundle.Devices.Count);
         Assert.Equal("雷柏", bundle.Brand);
 
         var report = bundle.Protocols["status-report7"].Passive!;

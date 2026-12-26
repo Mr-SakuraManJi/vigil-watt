@@ -3,9 +3,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:v="using:VigilWatt.App.ViewModels"
-    xmlns:controls="using:VigilWatt.App.Controls">
+    xmlns:controls="using:VigilWatt.App.Controls"
+    Background="Transparent">
 
-    <Grid RowDefinitions="Auto,*,Auto" Padding="20,16">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="0,8,0,0">
 
         <!-- 标题 + 副标题 + 右上操作（与统计 / 历史管理页同款） -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
@@ -51,8 +52,19 @@
                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <Border Grid.Column="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center"
                                             Background="{x:Bind SourceBackgroundBrush, Mode=OneWay}">
-                                        <TextBlock Text="{x:Bind SourceText, Mode=OneWay}" FontSize="10" FontWeight="SemiBold"
-                                                   Foreground="{x:Bind SourceBrush, Mode=OneWay}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <FontIcon Glyph="&#xE702;" FontSize="10" Margin="0,0,3,0"
+                                                      VerticalAlignment="Center"
+                                                      Foreground="{x:Bind SourceBrush, Mode=OneWay}"
+                                                      Visibility="{x:Bind HasBluetoothIcon, Mode=OneWay}" />
+                                            <controls:WiredCableIconPresenter Margin="0,0,3,0"
+                                                                              VerticalAlignment="Center"
+                                                                              IconColor="{x:Bind SourceColor, Mode=OneWay}"
+                                                                              Visibility="{x:Bind HasWiredIcon, Mode=OneWay}" />
+                                            <TextBlock Text="{x:Bind SourceText, Mode=OneWay}" FontSize="10" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{x:Bind SourceBrush, Mode=OneWay}" />
+                                        </StackPanel>
                                     </Border>
                                     <!-- 体系标签（Bolt / Unifying）：链路徽标之后、⚡ 之前；目录没登记就整块不占位 -->
                                     <Border Grid.Column="2" CornerRadius="4" Padding="5,1" VerticalAlignment="Center"

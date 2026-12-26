@@ -36,6 +36,7 @@ public sealed partial class WidgetWindow : Window
     private const double ChargeMarkWidth = 14;  // 充电标识 ⚡ 列宽度（13 号字近似，与列表页同款字符）
     private const double TagFontSize = 10;      // 来源徽标字号（与设备列表页一致）
     private const double TagPadH = 5;           // 来源徽标左右内边距
+    private const double LinkIconWidth = 21; // 线缆 18px + 与文字间距 3px；蓝牙符文更窄，多留的空隙可接受
     private const double PointerFontSize = 11;  // 指标行字号（DPI / 档位 / 回报率）
     private const double PointerLineHeight = 16; // 11 号中文行高约 14.5，留 1.5 的余量免得切字脚
     private const double PointerGap = 9;        // 电量条与指标行的间距（同 RowInnerGap）
@@ -260,7 +261,7 @@ public sealed partial class WidgetWindow : Window
             // 充电行比放电行多一列 ⚡（列宽 + 该列两侧间距）；放电行的 ⚡ 列放空串，只占列间距。
             // 徽标（有线/2.4G/蓝牙/本机/未知）所有行恒定存在。
             double chargeW = DeviceStatusFormatter.IsCharging(d.Charging) ? ChargeMarkWidth : 0;
-            double w = IconSize + IconGap + nameW + 10 + TagWidth(DeviceConnectionInfo.Label(d.Connection, d.Source)) + 10 + chargeW + 10 + PercentWidth(d);
+            double w = IconSize + IconGap + nameW + 10 + TagWidth(d) + 10 + chargeW + 10 + PercentWidth(d);
             if (w > rowW) rowW = w;
         }
 
@@ -365,10 +366,14 @@ public sealed partial class WidgetWindow : Window
         d.BatteryPercent.HasValue ? $"{d.BatteryPercent}%".Length * 11 : 22;
 
     /// <summary>徽标近似宽度（10 号字 + 左右内边距）：CJK≈10px、ASCII≈6px，偏宽松留余量。**按文案算**——「2.4G」与「有线」字数不同。</summary>
-    private static double TagWidth(string label)
+    private static double TagWidth(DeviceStatus d)
     {
+        var label = DeviceConnectionInfo.Label(d.Connection, d.Source);
         double w = TagPadH * 2;
         foreach (var ch in label) w += ch > 0x2E80 ? 10 : 6;
+        var tone = DeviceConnectionInfo.Tone(d.Connection, d.Source);
+        if (tone is ConnectionTone.Bluetooth or ConnectionTone.Wired)
+            w += LinkIconWidth;
         return w;
     }
 
@@ -504,19 +509,48 @@ public sealed partial class WidgetWindow : Window
     private static FrameworkElement BuildSourceTag(DeviceStatus device)
     {
         var color = UiPalette.ConnectionTag(device.Connection, device.Source);
+        var text = new TextBlock
+        {
+            Text = DeviceConnectionInfo.Label(device.Connection, device.Source),
+            FontSize = TagFontSize,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Foreground = new SolidColorBrush(color),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        UIElement child = text;
+        var link = DeviceConnectionInfo.Tone(device.Connection, device.Source);
+        if (link is ConnectionTone.Bluetooth or ConnectionTone.Wired)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            if (link == ConnectionTone.Wired)
+            {
+                var cable = WiredCableIconFactory.Scaled(
+                    color, WiredCableIconFactory.BadgeWidth, WiredCableIconFactory.BadgeHeight);
+                cable.Margin = new Thickness(0, 0, 3, 0);
+                cable.VerticalAlignment = VerticalAlignment.Center;
+                row.Children.Add(cable);
+            }
+            else
+            {
+                row.Children.Add(new FontIcon
+                {
+                    Glyph = "\uE702",
+                    FontSize = TagFontSize,
+                    Margin = new Thickness(0, 0, 3, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Foreground = new SolidColorBrush(color),
+                });
+            }
+            row.Children.Add(text);
+            child = row;
+        }
         return new Border
         {
             CornerRadius = new CornerRadius(4),
             Padding = new Thickness(TagPadH, 1.5, TagPadH, 1.5),
             Background = new SolidColorBrush(UiPalette.Tint(color)),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock
-            {
-                Text = DeviceConnectionInfo.Label(device.Connection, device.Source),
-                FontSize = TagFontSize,
-                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                Foreground = new SolidColorBrush(color),
-            },
+            Child = child,
         };
     }
 

@@ -37,6 +37,10 @@ dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedNa
 
 **根因**：XAML 里写了控件上不存在的属性。实例：`NumberBox` 用了 `Min`/`Max`（正确是 `Minimum`/`Maximum`）。
 
+**另一个根因（2026-12-24 实踩）**：`App.xaml` 根 ResourceDictionary 已挂 `MergedDictionaries`（`XamlControlsResources`）时，
+再往**同一个字典**加 `ThemeDictionaries` 也会静默崩溃——哪怕里面只有两个 `SolidColorBrush`。
+修法：主题资源独立成 `Styles/GlassResources.xaml`（自己的 `ThemeDictionaries`），再经 `MergedDictionaries` 合进来。
+
 **排查法**：二分注释各页面 XAML 定位文件；确认文件后逐属性核对。改完 XAML 属性名后 pass1 挂了，优先怀疑属性名。
 
 ## 2. 双输出路径，容易跑旧二进制

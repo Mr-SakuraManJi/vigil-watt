@@ -2,11 +2,12 @@
 
 > 来源：官方网页驱动 **RAPOO HUB / AHUB 2.0** 主包
 > `hid.rapoo.cn/AHUB_WEB/dist/assets/js/index-BNoOd8Jm.js`（3.25 MB，设备 manifest 全部编译在内）。
-> **除 §6 标注「真机验证」的条目外，全部是静态分析**——本机只有 VT3（`24AE:1412`）和
-> VT2S Air MAX V2（`24AE:4B13` / `1B13`）。
+> **除 §6 标注「真机验证」的条目外，全部是静态分析**——本机有 VT3（`24AE:1412`）、
+> VT2S Air MAX V2（`24AE:4B13` / `1B13`），以及后补的 VT9 Pro 一代（`24AE:185A`）。
 > 协议帧细节见 [rapoo.md](../brands/rapoo.md)；本文只放**设备清单、协议族划分、取数口径**。
 > **已落地**：195 条 PID 收进 `Plugins/Rapoo/rapoo-catalog.json`，12 套协议收进
 > `Plugins/Rapoo/specs/rapoo.protocols.json`（都是内嵌资源），由 `Plugins/Protocol/` 的解释器统一解析（§2.1）。
+> 本机另补 VT9 Pro 一代 `185A`/`418A` 两条（不在 AHUB 2.0 表内），见 [rapoo.md](../brands/rapoo.md) §1.2。
 > 加新机型 = 改目录一行；加形态固定的协议 = 改 protocols 一段 JSON，代码不动。
 
 ## 1. 数据来源与提取口径
@@ -77,7 +78,7 @@ manifest 的字段形状：
 |---|---|
 | `Plugins/Protocol/` | 品牌无关的解释器：规格加载（`extends` 继承 + 设备级 `override` 深合并 + 加载期校验）、帧读取、查询执行、认领派发 |
 | `Plugins/Rapoo/specs/rapoo.protocols.json` | **12 套协议的全部数据**：接口指纹、字段偏移与类型、充电码映射、查询帧模板 |
-| `Plugins/Rapoo/rapoo-catalog.json` | 195 条 VID:PID → 型号 / kind / 协议 / pairedPid / wired；`override` 处理偏移差一位的机型（V700diy 六个 PID） |
+| `Plugins/Rapoo/rapoo-catalog.json` | AHUB 195 条 + 本机补录 VT9 Pro `185A`/`418A`；型号 / kind / 协议 / pairedPid / wired；`override` 处理偏移差一位的机型（V700diy 六个 PID）以及 VT9 Pro 的 7 字节电量口 |
 | `RapooPlugin.cs` | 只剩认领与转交：`IsCandidate` 问解释器、`Probe` 交给解释器、被动帧交给解释器解析 |
 | `RapooDisplayName.cs` | 未收录设备的显示名启发式（展示逻辑，不是协议数据，所以留代码） |
 
@@ -195,6 +196,8 @@ manifest 的字段形状：
 | VT9S MAX V2 | `0x4b01` / `0x1b01` | PAW3955U | 800 mAh | 60000 | 125/250/500/1000/2000/4000/8000 | `status-report7` |
 | VT9S PRO V2 | `0x46aa` / `0x14aa` | PAW3955U | 800 mAh | 60000 | 125/250/500/1000/2000/4000/8000 | `status-report7` |
 | VT9S V2 | `0x4653` / `0x1453` | PAW3950U | 800 mAh | 45000 | 125/250/500/1000/2000/4000/8000 | `status-report7` |
+
+上表是 AHUB 2.0 主包抽出的 88 款鼠标。本机另有一代 **VT9 Pro**（无线 `0x185a` / 有线 `0x418a`），不在该主包里，走 `telink-8273`，接口指纹见 [rapoo.md](../brands/rapoo.md) §1.2。
 
 ### 键盘与底座（21 款）
 
@@ -346,7 +349,7 @@ DPI 上限来自 `capabilities` 里的 `dpi` 项，四个具名常量 + 内联�
    （`>=7` / `>=10` / `>=6`），没有真机描述符可核。若某台设备认不上来，先怀疑这里，
    用 `scripts/probe-hid-caps.py 24AE` 打一份真实接口形状再收紧。
 5. **`telink-8273` 的电量不走 `0x07`**：它用 `0xBB` 上报（载荷 `[0]==0xB0`，`[5]` 电量、`[2..3]` CPI），
-   官方代码层面已确认是纯被动；本机无 MT 系列设备，**未真机验证**。
+   官方代码层面已确认是纯被动。AHUB 里的 MT 系列本机仍未插过；VT9 Pro 一代 `185A` 的 7 字节口已采到 `BB B0 … 5B`（91%），见 [rapoo.md](../brands/rapoo.md) §1.2。
 6. **键盘族的偏移只经过合成帧验证**：`RapooKeyboardCodec` / `RapooGcomeApCodec` 的偏移是从官方解析器
    反推的，单测用合成帧锁住，**没有一份真机帧**。错一位时靠"电量必须落在 1..100"这道闸挡住脏值，
    代价是可能整族读不出电量而不是读错。

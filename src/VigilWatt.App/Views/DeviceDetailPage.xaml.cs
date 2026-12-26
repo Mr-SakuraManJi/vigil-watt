@@ -1,3 +1,4 @@
+using VigilWatt.App.Controls;
 using VigilWatt.App.Services;
 using VigilWatt.Core.Devices;
 using VigilWatt.Core.Models;
@@ -135,6 +136,7 @@ public sealed partial class DeviceDetailPage : Page
         ConnText.Foreground = UiPalette.Brush(tone);
         ConnSuffix.Foreground = UiPalette.Brush(tone);
         ConnPill.Background = UiPalette.Brush(UiPalette.Tint(tone));
+        ApplyConnectionIcon(ConnIcon, ConnCable, d, tone);
         // 只有非设备直报的来源才挂标记，与列表 / 指标同一套口径
         ConnSuffix.Visibility = d.Connection.Source == TelemetrySource.Inferred
             ? Visibility.Visible
@@ -422,6 +424,7 @@ public sealed partial class DeviceDetailPage : Page
         ConnFactText.Text = DeviceConnectionInfo.Badge(d.Connection, d.Source, online);
         ConnFactText.Foreground = UiPalette.Brush(tone);
         ConnFactPill.Background = UiPalette.Brush(UiPalette.Tint(tone));
+        ApplyConnectionIcon(ConnFactIcon, ConnFactCable, d, tone);
 
         var family = DeviceConnectionInfo.ReceiverLabel(d.Receiver);
         SetFact(ReceiverFamilyText, family ?? "未知", family is not null);
@@ -431,6 +434,17 @@ public sealed partial class DeviceDetailPage : Page
 
         SetFact(LinkStateText, online ? $"在线 · {d.LastUpdated:HH:mm:ss}" : $"离线 · 最后应答 {d.LastUpdated:MM-dd HH:mm}", online);
         SetFact(LinkBasisText, LinkBasis(d), d.Connection.HasValue || d.Source != DeviceSource.Hid24G);
+    }
+
+    /// <summary>蓝牙用系统符文，有线用线缆插头；2.4G 仍只靠文字，胶囊不被撑宽。</summary>
+    private static void ApplyConnectionIcon(
+        FontIcon bluetoothIcon, WiredCableIconPresenter wiredIcon, DeviceStatus d, Color tone)
+    {
+        var link = DeviceConnectionInfo.Tone(d.Connection, d.Source);
+        bluetoothIcon.Visibility = link == ConnectionTone.Bluetooth ? Visibility.Visible : Visibility.Collapsed;
+        bluetoothIcon.Foreground = UiPalette.Brush(tone);
+        wiredIcon.Visibility = link == ConnectionTone.Wired ? Visibility.Visible : Visibility.Collapsed;
+        wiredIcon.IconColor = tone;
     }
 
     /// <summary>链路判定的依据：推断要说清楚是"谁推断的"，别让用户以为设备自报了 2.4G。</summary>

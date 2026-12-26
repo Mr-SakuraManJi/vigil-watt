@@ -1,5 +1,6 @@
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml.Media;
+using Windows.UI;
 
 namespace VigilWatt.App.Services;
 
@@ -10,7 +11,7 @@ namespace VigilWatt.App.Services;
 /// </summary>
 public static class WindowBackdrop
 {
-    /// <summary>跟随系统能力：能用 Mica 就用 Mica，否则 Acrylic，再不行纯色。</summary>
+    /// <summary>跟随系统能力：优先 Acrylic 毛玻璃，否则 Mica，再不行纯色。</summary>
     public const string Auto = "Auto";
 
     /// <summary>云母：跟随桌面壁纸的半透明材质，仅 Windows 11。</summary>
@@ -62,9 +63,9 @@ public static class WindowBackdrop
         {
             Solid => Solid,
             Acrylic => acrylicSupported ? Acrylic : Solid,
-            // Auto 与 Mica 走同一条路：Mica 优先，退 Acrylic，再退纯色。
-            // 显式选了 Mica 却跑在 Win10 上时，静默降级比"什么背景都没有"体验好。
-            _ => micaSupported ? Mica : acrylicSupported ? Acrylic : Solid,
+            // Auto：毛玻璃优先（Acrylic）→ 云母 → 纯色。显式选 Mica 却跑在 Win10 上时静默降级。
+            Mica => micaSupported ? Mica : acrylicSupported ? Acrylic : Solid,
+            _ => acrylicSupported ? Acrylic : micaSupported ? Mica : Solid,
         };
     }
 
@@ -79,13 +80,23 @@ public static class WindowBackdrop
         _ => null,
     };
 
+    /// <summary>通透玻璃：低色调 + 低亮度遮罩，让桌面壁纸透出并被模糊（DesktopAcrylicBackdrop 本身无法调透明度）。</summary>
+    public static DesktopAcrylicController CreateAcrylicController(bool dark) => new()
+    {
+        Kind = DesktopAcrylicKind.Base,
+        TintColor = dark ? Color.FromArgb(255, 24, 26, 34) : Color.FromArgb(255, 245, 247, 252),
+        TintOpacity = 0.10f,
+        LuminosityOpacity = dark ? 0.48f : 0.72f,
+        FallbackColor = dark ? Color.FromArgb(255, 28, 30, 38) : Color.FromArgb(255, 232, 235, 242),
+    };
+
     /// <summary>设置页副标题用的一句话说明，直接告诉用户这台机器上实际生效的是什么。</summary>
     public static string Describe(string resolved, bool micaSupported) => resolved switch
     {
         Mica => "云母 Mica：跟随桌面壁纸的半透明材质（仅 Windows 11）",
         Acrylic => micaSupported
-            ? "磨砂 Acrylic：桌面实时模糊"
-            : "磨砂 Acrylic：本机不支持 Mica（需 Windows 11），已自动改用 Acrylic",
+            ? "磨砂 Acrylic：桌面实时模糊（毛玻璃；自动模式优先选它）"
+            : "磨砂 Acrylic：桌面实时模糊（毛玻璃）",
         _ => "纯色分层底：不做模糊，文字对比度最好、零性能开销",
     };
 }
