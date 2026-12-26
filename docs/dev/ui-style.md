@@ -3,7 +3,7 @@
 > 改界面、加颜色、加图标之前先读本文。色值的唯一来源是 `src/VigilWatt.App/Services/UiPalette.cs`，
 > 字号与卡片样式在 `App.xaml` 的资源字典里；本文只写**规则和为什么**，值变了以代码为准。
 
-## 1. 总原则：颜色只表达电量状态
+## 1. 总原则：颜色只表达电量状态与可操作
 
 四档状态色（绿 / 琥珀 / 红 / 蓝）是**全局同一把尺子**，各界面共用同一组色值，不做按设备、按品牌、按用户偏好的自定义颜色。
 
@@ -13,6 +13,8 @@
 
 - **设备身份不靠颜色区分**，靠图标形状（见 §5）。
 - **来源（蓝牙 / 2.4G / 有线 / 本机）用独立色相**，且刻意避开状态色的红绿琥珀，免得"这是来源还是电量"分不清（见 §3）。
+- **交互色固定品牌蓝**：浅色 `#0071E3`、深色 `#2997FF`，不跟随系统强调色，避免和充电蓝 / 良好绿串味。
+- **装饰性用色退场**：分组标题、分区标题不画 accent 竖条，只用中性灰。
 
 ## 2. 电量状态色
 
@@ -41,7 +43,7 @@
 
 徽标本身写着「有线」「2.4G」等文字，**颜色只做辅助**，不是唯一信息载体。
 
-蓝牙徽标左侧加系统蓝牙符文（Segoe `E702`），有线徽标左侧加自绘线缆插头（`WiredCableIconFactory`），颜色跟徽标文字走。2.4G 仍只显示文字。系统 USB 符文看起来像接口，线缆构图才像「插着线」。不搬厂商素材。
+徽标统一高 20、圆角 10、`Padding=8,0`、11 Medium；体系标签（Bolt / Unifying）用中性灰，不跟链路色，链路徽标才承载来源色。
 
 ## 4. 指标标签色（DPI / 档位 / 回报率）
 
@@ -51,15 +53,20 @@
 | 档位 | `#BA7517` |
 | 回报率 | `#534AB7` |
 
-- **只给标签上色，数值保持主题前景色**。颜色当路标用，不让彩色数字跟右侧大号百分比抢注意力。
+- **设备列表的副行不上色**（2026-12-25 改版）：状态 / 剩余时间与 DPI / 档位 / 回报率合并成一行 13 号中性灰，列表里只保留电量状态色与来源徽标色；指标标签色只用在详情页与小组件。
+- **详情页 / 小组件的指标只给标签上色，数值保持主题前景色**。颜色当路标用，不让彩色数字跟右侧大号百分比抢注意力。
 - 三个色相刻意避开来源徽标（蓝/紫/青）与状态色（红/琥珀/绿/蓝/灰），取更深的中间调。
 - 未获取的项用灰（`Offline`），不上色。
 
 ## 5. 图标：形状承载身份，颜色承载电量
 
-- **设备类型图标**按 `DeviceKind` 现画，名义框统一 `14×13` 再整体缩放到 22px，各类型视觉大小才一致（`DeviceIconFactory.Scaled`）。
-- **图标颜色跟随电量状态色**（`IconColor = PrimaryColor`），不是中性色——所以"形状 = 这台是什么，颜色 = 它还有多少电"。
-- **接收器体系标签**（Bolt / Unifying 等）用 `14px` 小尺寸，跟在链路徽标之后；目录没登记就整块不占位。
+- **设备图标**取自 **Tabler Icons 3.31.0**（MIT）的官方 outline 路径，统一 `24×24` 网格、`1.6` 描边；列表显示 28px，详情 Hero 显示 80px / `0.9` 描边（`DeviceIconFactory.Scaled` / `Hero`）。稳定键和路径原文固定在 Core 的 `DeviceIcons/device-icons.json`，解析一次后同时供 XAML 与 GDI+ 使用；用户选择独立于 `DeviceKind`，规则见 [../project/device-icons.md](../project/device-icons.md)。
+- 用户上传图标可选保留原色，或只取 Alpha 并整体跟随电量状态色。原色图片属于用户内容，图片自身的颜色不表示电量；百分比、进度条和充电标记仍严格使用状态色。
+- **图标颜色跟随电量状态色**（`IconColor = UiPalette.BatteryLevel(...)`），不是中性色——所以"形状 = 这台是什么，颜色 = 它还有多少电"。
+- **接收器体系标签**（Bolt / Unifying 等）用中性灰小尺寸，跟在链路徽标之后；目录没登记就整块不占位。
+- **侧栏导航图标**同属 Tabler：`Assets/tabler-icons.ttf` 是只含 6 个字形（电池 / 柱状图 / 数据库 / 脉冲 / 滑块 / 信息圈）的子集，`FontIcon` 直接跟随导航项前景色与选中态；换图标时重新子集化，不要退回 `PathIcon` 手画。
+- **设备图标不用字体**：同一图形要在 28px 与 80px 两档按尺寸改描边，还要在任务栏贴片里走 GDI+，字体两者都做不到；用路径才能一处数据、两处渲染。
+- **图标选择器**（设备外观对话框）整块卡片就是单选项：圆角 10、`SubtleFillColorSecondaryBrush` 底、选中态 `1.5` 描边 + 8% 强调色底；不要留默认单选圆点，也不要只给图标加个圈。
 - **详情页 Hero 可以用厂商产品图**：图只表达“这是什么设备”，不参与电量状态取色；没有图或解码失败时回退同一套几何图标。图片放在中性卡片底上，不按品牌加底色；悬停时右下角出现调整按钮，只改配色，不另开设置页（格式见 [../project/device-images.md](../project/device-images.md)）。
 - `bolt` / `unifying` 直接复用 **OpenLogi** 的官方 path 原文（MIT, Copyright (c) 2026 AprilNEA），不是手绘近似；其余体系（Nano / LIGHTSPEED / 27MHz）为自绘几何。**范围仅限设备列表的小尺寸体系标签**，不用于应用图标、安装包或宣传物料。
 - 画好的图标元素**不能存进行模型**：行复用会把同一个元素交给第二个容器（`runtime-pitfalls.md` §22）。每个行容器各持一个 presenter 实例。
@@ -68,26 +75,27 @@
 
 字体**钉死 `Segoe UI`**（`ContentControlThemeFontFamily` / `TextControlThemeFontFamily`）。Win10 没有 `Segoe UI Variable`，用系统默认字体在 Win10 上会宽 5~8%，排版走样（`runtime-pitfalls.md` §13）。
 
-| 用途 | 样式 | 字号 / 字重 |
+| 字号 | 字重 | 用途 |
 |---|---|---|
-| 页面标题 | `AppPageTitleStyle` | 18 / SemiBold |
-| 页面副标题 | `AppPageSubtitleStyle` | 12 / 次要前景色，超出省略 |
-| 卡片标签 | `AppCardLabelStyle` | 12 / 次要前景色 |
-| 卡片脚注 | `AppCardFootnoteStyle` | 11 / 三级前景色，超出省略 |
-| 设备名 | 页面内联 | 15 / SemiBold |
-| 来源徽标 / 体系标签 | 页面内联 | 10 / SemiBold |
+| 32 | 700 | 页面标题、详情 Hero 设备名 |
+| 22 | 700 | 电量百分比、KPI、指标数值 |
+| 17 | 500 | 设备名、步骤标题 |
+| 15 | 400 | 正文、设置行标题、属性值、页面副标题 |
+| 13 | 500 / 400 | 分组标题 500；说明、脚注 400 |
+| 11 | 500 | 字段标签、胶囊 |
 
-新增字号前先问：现有的六档够不够？多一档字号就多一套对齐要维护。
+字重只有 400 / 500 / 700 三档，没有 600。新增字号前先问：现有的六档够不够？多一档字号就多一套对齐要维护。
 
 ## 7. 卡片与间距
 
-- 通用卡片 `AppCardStyle`：圆角 14、`AppGlassFillBrush` 半透玻璃底、`AppGlassStrokeBrush` 亮描边 1px（两个资源在 `App.xaml` 的 `ThemeDictionaries` 里分明暗两套）。**各页共用，不要各自重复写这几条属性**。
-- 指标卡 `AppKpiCardStyle`：继承通用卡片，`Padding = 14,10`。四张并排时留白要收着。
-- 设备行内：图标与内容列间距 14，内容列内元素间距 6，同行徽标间距 8。
+- 通用卡片 `AppCardStyle`：圆角 12、`AppGlassFillBrush`（浅 20% 白 / 深 8% 白）半透玻璃底 + `AppGlassStrokeBrush` 亮描边 1px。各页共用，不要各自重复写属性（通透玻璃与侧栏见 §12）。
+- 需要内边距的卡片用 `AppCardPaddedStyle`（`Padding=20`）；设置行、列表行自己写 18~20 的内边距。
+- 页面内边距 上 24 / 左右 40 / 下 88，内容最大宽 900，区块间距 24，全部落在 4px 网格。列表自滚的页面（历史管理、设备诊断）下边距用 24，不给固定高度的列表留空。
+- 设备列表每台一张 `DeviceCardStyle` 卡片（`AppCardStyle` + 1px 描边，行间距 8；一卡多行时多台设备会连成一块分不清）；卡片内边距 `18,12`、最小高 60；图标与内容列间距 16，名称行与副行间距 3，同行徽标间距 8。右侧电量环 60px（与详情页同款 `BatteryRing`，线宽 4.5），环心只放 17 号粗体数字（不带 %，水平垂直居中），环色与数字同色。
 
 ## 8. 中性色一律走 ThemeResource
 
-文字、卡片底、分隔线、描边**不用硬编码色值**，一律 `ThemeResource`（`TextFillColorPrimaryBrush` / `TextFillColorSecondaryBrush` / `TextFillColorTertiaryBrush` / `CardBackgroundFillColorDefaultBrush` / `CardStrokeColorDefaultBrush`）。玻璃底/亮描边/氛围光走 `App.xaml` 自定义主题资源（`AppGlassFillBrush` / `AppGlassStrokeBrush` / `AppAmbientCoolBrush` / `AppAmbientWarmBrush`），同样分明暗两套、经 `ThemeResource` 取用。
+文字、卡片底、分隔线、描边**不用硬编码色值**，一律 `ThemeResource`（`TextFillColorPrimaryBrush` / `TextFillColorSecondaryBrush` / `TextFillColorTertiaryBrush` / `CardBackgroundFillColorDefaultBrush` / `CardStrokeColorDefaultBrush`）。
 
 只有**状态色、来源色、指标色**是固定值，因为它们在明暗主题下要表达同一个语义。
 
@@ -97,27 +105,28 @@ Win10 与 Win11 的视觉能力不同，降级规则记在 `runtime-pitfalls.md`
 
 **改视觉前先在两套系统上各看一眼**，本机只有一套系统时，把未验证的那一半写进 BACKLOG，不要当成已完成。
 
-## 10. 不要做的
+## 10. 动效
+
+悬停、开关、箭头 200ms；切页淡入 220ms（首屏不播）；分组折叠 260ms；进度条宽度 300ms。统一缓动 `cubic-bezier(.4,0,.2,1)`，并尊重系统 `UISettings.AnimationsEnabled`。
+
+## 11. 不要做的
 
 - 不加按设备 / 按品牌的自定义颜色（§1）。
 - 不给电量状态加第五档，或改阈值（阈值只有 `UiPalette.BatteryLevel` 一处）。
 - 不用颜色作为唯一的信息载体：徽标要带文字，图表要有数值。
 - 不为了"好看"改状态色值——那是告警语义，不是装饰。
-- 不新增字号档位或卡片样式，除非现有六档 + 两种卡片确实表达不了。
+- 不给分组标题加装饰竖条；不在页面级元素上套卡。
+- 不新增字号档位或卡片样式，除非现有六档 + 一种卡片确实表达不了。
+- 复选框圆角 6px 是**语义例外**（12px 会把方框钳成圆形，和单选撞语义），不要当 bug 改回去。
 
-## 11. 主窗口毛玻璃布局（2026-12-24，2026-12-25 通透改版）
+## 12. 通透玻璃壳（2026-12-25，1.4.0 壳层之上）
 
-目标：接近苹果的「桌面壁纸透出并被模糊 + 细亮描边玻璃卡片 + 底部悬浮玻璃导航」，同时守住 Win10/Win11 与 WASDK 1.7 的能力边界。
+沿用 1.4.0 的 `NavigationView` 左侧栏与页面布局，只把材质换成果冻般的通透玻璃：
 
 | 层 | 做法 |
 |---|---|
-| 窗口底 | Auto 优先 Acrylic，用 `DesktopAcrylicController` 直接调参（`TintOpacity=0.10`、`LuminosityOpacity` 浅 0.72 / 深 0.48），让桌面壁纸与后方窗口明显透出；不支持再 Mica / 纯色。Root 在有材质时必须透明（`runtime-pitfalls.md` §13）。控制器在 `OnRootLoaded` 再挂一次，构造期内容岛尚未就绪。 |
-| 内容区 | `ContentShell` 居中窄柱（`MaxWidth=780`、`HorizontalAlignment=Stretch`，四周 `16,4,16,6` 内边距），不铺满宽窗口；code-behind 按实际尺寸更新矩形 `Clip`，窗口压矮时页面溢出不会压到导航行。 |
-| 底栏 | **独立布局行**（Root 第三行），结构上不可能遮挡内容；自绘胶囊（`AppDockFillBrush` 浅 30% 白 / 深 15% 白 + 圆角 32）+ 圆形图标按钮，描边用 `AppGlassStrokeBrush`；选中态浅色填充圆，未选中只留描边。WASDK 1.7 没有 `SystemBackdropElement`，元素级真·系统毛玻璃做不到，应用内半透底是当前档。 |
-| 卡片 | `AppCardStyle` 用 `AppGlassFillBrush`（浅色 20% 白 / 深色 8% 白）+ `AppGlassStrokeBrush` 亮描边，模拟玻璃边缘高光（§7）；设置页、关于页卡片共用同一套，不再用实体 `CardBackgroundFillColorDefaultBrush`。 |
-| 页面 | `Background=Transparent`，让窗口材质透上来；左右留白交给 `ContentShell`，设置页 / 关于页保留 `MaxWidth=720 / 640` 左对齐。 |
+| 窗口底 | Auto 优先 Acrylic，用 `DesktopAcrylicController` 调参（`TintOpacity=0.10`、`LuminosityOpacity` 浅 0.72 / 深 0.48），桌面壁纸与后方窗口明显透出并被模糊；不支持再 Mica / 纯色。Root 在有材质时必须透明。控制器在 `Root.Loaded` 再挂一次（构造期内容岛尚未就绪），随主题/焦点更新。 |
+| 侧栏 | `NavigationViewDefaultPaneBackground` / `NavigationViewExpandedPaneBackground` 透明，选中项用 `AppDockFillBrush`（浅 30% 白 / 深 15% 白），不再是不透明卡片底。 |
+| 卡片 | `AppCardStyle`、设置页搜索结果与固定保存条用 `AppGlassFillBrush` + `AppGlassStrokeBrush`，细亮描边模拟玻璃边缘高光；玻璃资源集中在 `Styles/GlassResources.xaml`（独立字典再 `MergedDictionaries`，原因见 `dev/build.md` §1）。 |
 
-导航只有图标（悬停 ToolTip 给中文名）。状态色 / 来源色规则不变——毛玻璃只动壳，不动告警语义。
-玻璃资源在 `Styles/GlassResources.xaml`（独立字典再合并，原因见 `build.md` §1）；不再铺蓝紫柔光氛围层，避免把玻璃洗白。
-
-图表画布不设显式尺寸（`BatteryChartControl.Render` 只读 `ActualWidth/Height`）：显式尺寸会反过来撑大 Grid 期望尺寸，窗口缩小时缩不回去、溢出卡片压到导航。统计页整页包 `ScrollViewer`（`VerticalScrollBarVisibility="Hidden"`，上边距放 `ScrollViewer.Padding`）、图表卡 `MinHeight=240`：不显示滚动条，窗口压矮时仍可滚动而不是把图表挤没。
+状态色 / 来源色规则不变——毛玻璃只动材质，不动告警语义。系统「透明效果」关闭或省电模式下 Windows 会强制回退纯色，属 OS 限制。
